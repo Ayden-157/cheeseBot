@@ -192,6 +192,89 @@ console.log(
   return;
 }
 
+if (text === '!cbs') {
+  console.log('!cbs command started');
+
+  const voiceChannel = message.member?.voice?.channel;
+
+  if (!voiceChannel) {
+    return message.reply('You need to be in a voice channel first');
+  }
+
+  console.log('Voice channel:', voiceChannel.name);
+
+console.log(
+  '[BEFORE JOIN] Bot voice state:',
+  message.guild.voiceStates.cache.get(client.user.id)
+);
+
+  const connection = joinVoiceChannel({
+    channelId: voiceChannel.id,
+    guildId: voiceChannel.guild.id,
+    adapterCreator: voiceChannel.guild.voiceAdapterCreator,
+    selfDeaf: true,
+    selfMute: false,
+    debug: false
+  });
+
+  console.log('Voice connection created');
+
+  connection.on('debug', debug => {
+    console.log('[VOICE DEBUG]', debug);
+  });
+
+  connection.on('error', error => {
+    console.error('[VOICE CONNECTION ERROR]', error);
+  });
+
+  connection.on('stateChange', (oldState, newState) => {
+    console.log(
+      `Connection state: ${oldState.status} -> ${newState.status}`
+    );
+  });
+
+  const player = createAudioPlayer();
+
+  player.on(AudioPlayerStatus.Playing, () => {
+    console.log('Audio player is playing!');
+  });
+
+  player.on(AudioPlayerStatus.Idle, () => {
+    console.log('Sound finished!');
+    connection.destroy();
+  });
+
+  player.on('error', error => {
+    console.error('Audio player error:', error);
+    connection.destroy();
+  });
+
+  connection.subscribe(player);
+
+  setTimeout(() => {
+    const botVoiceState =
+      message.guild.voiceStates.cache.get(client.user.id);
+
+    console.log('[VOICE CACHE CHECK]');
+    console.log('Bot channel:', botVoiceState?.channelId);
+    console.log('Bot session ID:', botVoiceState?.sessionId);
+  }, 3000);
+
+  connection.on(VoiceConnectionStatus.Ready, () => {
+    console.log('Voice connection is ready!');
+
+    const resource = createAudioResource('./CheeseBotSong.mp3');
+
+    console.log('Audio resource created');
+
+    player.play(resource);
+
+    console.log('Started playing cheese.mp3');
+  });
+
+  return;
+}
+
 } else {
   // normal message logic goes here
   console.log('Normal message received:', text);
