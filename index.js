@@ -326,6 +326,27 @@ console.log(
   if (message.content.toLowerCase().includes('greetings') && !isQuestion) {
   message.reply({files: ['./Winton.webp']});
   }
+
+  // Merry Christmas
+  if (message.content.toLowerCase().includes('merry christmas') && !isQuestion) {
+    message.reply({
+      content: `Merry Christmas`
+    });
+  }
+
+  // Happy Halloween
+  if (message.content.toLowerCase().includes('happy halloween') && !isQuestion) {
+    message.reply({
+      content: `Happy Halloween`
+    });
+  }
+
+  // Happy New Year
+  if (message.content.toLowerCase().includes('happy new year') && !isQuestion) {
+    message.reply({
+      content: `Happy New Year`
+    });
+  }
 }});
 
 client.on('voiceStateUpdate', (oldState, newState) => {
